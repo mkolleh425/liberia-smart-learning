@@ -82,7 +82,7 @@ msg.textContent="Signing in...";
 if(button)button.disabled=true;
 try{
 const {data,error}=await client.auth.signInWithPassword({email,password});
-document.getElementById("subject").value="";
+if(error)throw error;
 document.getElementById("content").value="";
 loadLessons();
 }
