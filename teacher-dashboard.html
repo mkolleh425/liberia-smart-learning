@@ -107,7 +107,7 @@ document.getElementById("subject").value="";
 document.getElementById("content").value="";
 loadLessons();
 }
-
+}
 async function loadLessons(){
 const box=document.getElementById("lessons");
 const {data,error}=await client.from("lessons").select("id,subject,title,content").eq("teacher_id",teacherId).order("id",{ascending:false});
