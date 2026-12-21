@@ -87,7 +87,7 @@ const {data:profile,error:profileError}=await client.from("profiles").select("ro
 if(profileError)throw profileError;
 if(profile.role!=="teacher"||profile.account_status!=="approved"){
 await client.auth.signOut();
-async function saveLesson(){
+msg.textContent="Your teacher account is not approved. Contact the administrator.";
 const title=document.getElementById("title").value.trim();
 const subject=document.getElementById("subject").value;
 const content=document.getElementById("content").value.trim();
