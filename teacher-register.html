@@ -1,10 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teacher Registration | Liberia Smart Learning</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 body{font-family:Arial,sans-serif;background:#f3f6fc;margin:0;padding:20px}
 main{max-width:450px;margin:30px auto;background:white;padding:25px;border-radius:12px}
@@ -12,7 +12,9 @@ h1{color:#075b3d;text-align:center}
 p{text-align:center}
 input,select,button{width:100%;padding:13px;margin:9px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:6px}
 button{background:#075b3d;color:white;border:0;font-size:16px}
+button:disabled{opacity:.6}
 a{color:#075b3d}
+#message{font-weight:bold}
 </style>
 </head>
 <body>
@@ -21,10 +23,12 @@ a{color:#075b3d}
 <p><strong>Liberia Smart Learning</strong></p>
 <p>Learn Today. Lead Tomorrow.</p>
 <p>Apply to teach students in Grades 7–12.</p>
+
 <form id="teacherForm">
 <input name="full_name" placeholder="Full name" required>
 <input name="email" type="email" placeholder="Email address" required>
 <input name="phone" type="tel" placeholder="Phone number" required>
+
 <select name="subject" required>
 <option value="">Select teaching subject</option>
 <option>Mathematics</option>
@@ -36,22 +40,73 @@ a{color:#075b3d}
 <option>Civic Education</option>
 <option>Other</option>
 </select>
+
 <select name="grade" required>
 <option value="">Select grades you teach</option>
 <option>Grades 7–9</option>
 <option>Grades 10–12</option>
 <option>Grades 7–12</option>
 </select>
-<button type="submit">Submit Application</button>
+
+<button id="submitButton" type="submit">Submit Application</button>
 </form>
+
+<p id="message" role="status"></p>
 <p>All teacher applications require administrator approval.</p>
 <p><a href="index.html">Return to Homepage</a></p>
 <p>Victory Center</p>
 </main>
+
 <script>
-document.getElementById("teacherForm").addEventListener("submit",function(e){
-e.preventDefault();
-alert("Registration is not connected yet. Please check back soon.");
+const SUPABASE_URL = "https://taksjfjvnkjjefqvwhbr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_-p5eE4Ja5C3OKNMFOI6IWw_OvoOTsyN";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const form = document.getElementById("teacherForm");
+const message = document.getElementById("message");
+const button = document.getElementById("submitButton");
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  button.disabled = true;
+  button.textContent = "Submitting...";
+  message.textContent = "";
+
+  const formData = new FormData(form);
+
+  const application = {
+    full_name: formData.get("full_name").trim(),
+    email: formData.get("email").trim(),
+    phone: formData.get("phone").trim(),
+    subject: formData.get("subject"),
+    grade: formData.get("grade")
+  };
+
+  try {
+    const { error } = await supabaseClient
+      .from("teacher_applications")
+      .insert([application]);
+
+    if (error) throw error;
+
+    message.textContent =
+      "Application submitted successfully! It is awaiting administrator approval.";
+    message.style.color = "green";
+    form.reset();
+
+  } catch (error) {
+    message.textContent =
+      "Submission failed. Please try again. " + error.message;
+    message.style.color = "red";
+  }
+
+  button.disabled = false;
+  button.textContent = "Submit Application";
 });
 </script>
 </body>
