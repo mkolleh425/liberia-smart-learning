@@ -88,6 +88,7 @@ if(profileError)throw profileError;
 if(profile.role!=="teacher"||profile.account_status!=="approved"){
 await client.auth.signOut();
 msg.textContent="Your teacher account is not approved. Contact the administrator.";
+  return;
 const title=document.getElementById("title").value.trim();
 const subject=document.getElementById("subject").value;
 const content=document.getElementById("content").value.trim();
