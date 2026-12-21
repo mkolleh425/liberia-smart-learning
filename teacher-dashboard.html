@@ -79,7 +79,7 @@ msg.textContent="Enter your email address and password.";
 return;
 }
 msg.textContent="Signing in...";
-if(error){msg.textContent="Could not submit: "+error.message;return;}
+if(button)button.disabled=true;
 msg.textContent="Lesson submitted successfully!";
 document.getElementById("title").value="";
 document.getElementById("subject").value="";
