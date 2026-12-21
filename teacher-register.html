@@ -1,1 +1,58 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Registration | Liberia Smart Learning</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f3f6fc;margin:0;padding:20px}
+main{max-width:450px;margin:30px auto;background:white;padding:25px;border-radius:12px}
+h1{color:#075b3d;text-align:center}
+p{text-align:center}
+input,select,button{width:100%;padding:13px;margin:9px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:6px}
+button{background:#075b3d;color:white;border:0;font-size:16px}
+a{color:#075b3d}
+</style>
+</head>
+<body>
+<main>
+<h1>🇱🇷 Teacher Registration</h1>
+<p><strong>Liberia Smart Learning</strong></p>
+<p>Learn Today. Lead Tomorrow.</p>
+<p>Apply to teach students in Grades 7–12.</p>
+<form id="teacherForm">
+<input name="full_name" placeholder="Full name" required>
+<input name="email" type="email" placeholder="Email address" required>
+<input name="phone" type="tel" placeholder="Phone number" required>
+<select name="subject" required>
+<option value="">Select teaching subject</option>
+<option>Mathematics</option>
+<option>English Language</option>
+<option>Biology</option>
+<option>Chemistry</option>
+<option>Physics</option>
+<option>Social Studies</option>
+<option>Civic Education</option>
+<option>Other</option>
+</select>
+<select name="grade" required>
+<option value="">Select grades you teach</option>
+<option>Grades 7–9</option>
+<option>Grades 10–12</option>
+<option>Grades 7–12</option>
+</select>
+<button type="submit">Submit Application</button>
+</form>
+<p>All teacher applications require administrator approval.</p>
+<p><a href="index.html">Return to Homepage</a></p>
+<p>Victory Center</p>
+</main>
+<script>
+document.getElementById("teacherForm").addEventListener("submit",function(e){
+e.preventDefault();
+alert("Registration is not connected yet. Please check back soon.");
+});
+</script>
+</body>
+</html>
