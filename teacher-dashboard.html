@@ -91,7 +91,7 @@ msg.textContent="Your teacher account is not approved. Contact the administrator
   return;
 }
   teacherId=data.user.id;
-const title=document.getElementById("title").value.trim();
+document.getElementById("login").style.display="none";
 const subject=document.getElementById("subject").value;
 const content=document.getElementById("content").value.trim();
 const msg=document.getElementById("lessonMessage");
