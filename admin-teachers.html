@@ -1,27 +1,187 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Teacher Applications | Liberia Smart Learning</title>
+<title>Teacher Admin | Liberia Smart Learning</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:Arial;background:#f3f6fc;margin:0;padding:20px}
-main{max-width:800px;margin:auto;background:white;padding:20px;border-radius:12px}
+body{font-family:Arial,sans-serif;background:#f3f6fc;margin:0;padding:18px}
+main{max-width:850px;margin:20px auto;background:white;padding:22px;border-radius:12px}
 h1{color:#075b3d;text-align:center}
-input,button{padding:12px;margin:6px;border-radius:6px}
-button{background:#075b3d;color:white;border:0}
-table{width:100%;border-collapse:collapse;margin-top:20px}
-td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+input,button{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:6px}
+button{background:#075b3d;color:white;border:0;cursor:pointer}
+.reject{background:#a52a2a}
+.application{border:1px solid #ddd;padding:14px;margin:12px 0;border-radius:8px}
+#dashboard{display:none}
+#message{font-weight:bold}
+.actions{display:flex;gap:8px}
+.actions button{flex:1}
 </style>
 </head>
 <body>
 <main>
 <h1>🇱🇷 Teacher Applications</h1>
-<p> <strong>Liberia Smart Learning – Admin</strong></p>
-<p>This page is under development. Administrator login and secure application management will be connected next.</p>
-<p>All teacher applications require administrator approval.</p>
-<a href="index.html">Return to Homepage</a>
+<p>Liberia Smart Learning – Administrator</p>
+
+<section id="login">
+<h3>Administrator Login</h3>
+<input id="email" type="email" placeholder="Administrator email" required>
+<input id="password" type="password" placeholder="Password" required>
+<button id="loginButton" onclick="login()">Sign In</button>
+</section>
+
+<section id="dashboard">
+<p id="welcome"></p>
+<button onclick="loadApplications()">Refresh Applications</button>
+<div id="applications">Loading...</div>
+<button onclick="logout()">Sign Out</button>
+</section>
+
+<p id="message" role="status"></p>
+<p><a href="index.html">Return to Homepage</a></p>
 </main>
+
+<script>
+const client = window.supabase.createClient(
+"https://taksjfjvnkjjefqvwhbr.supabase.co",
+"sb_publishable_-p5eE4Ja5C3OKNMFOI6IWw_OvoOTsyN"
+);
+
+const loginBox = document.getElementById("login");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+const applications = document.getElementById("applications");
+
+async function login(){
+message.textContent = "Signing in...";
+
+const {data,error} = await client.auth.signInWithPassword({
+email:document.getElementById("email").value.trim(),
+password:document.getElementById("password").value
+});
+
+if(error){
+message.textContent = "Login failed: " + error.message;
+return;
+}
+
+await checkAdmin(data.user);
+}
+
+async function checkAdmin(user){
+if(!user){
+loginBox.style.display="block";
+dashboard.style.display="none";
+return;
+}
+
+const {data:profile,error} = await client
+.from("profiles")
+.select("role,account_status")
+.eq("id",user.id)
+.single();
+
+if(error || !profile ||
+profile.role !== "admin" ||
+profile.account_status !== "approved"){
+await client.auth.signOut();
+message.textContent="Access denied. Approved administrators only.";
+return;
+}
+
+loginBox.style.display="none";
+dashboard.style.display="block";
+document.getElementById("welcome").textContent =
+"Welcome, Administrator: " + user.email;
+
+await loadApplications();
+}
+
+async function loadApplications(){
+applications.textContent="Loading applications...";
+
+const {data,error} = await client
+.from("teacher_applications")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+applications.textContent="Could not load applications: " + error.message;
+return;
+}
+
+if(!data || data.length===0){
+applications.textContent="No teacher applications found.";
+return;
+}
+
+applications.innerHTML="";
+
+data.forEach(item=>{
+const card=document.createElement("div");
+card.className="application";
+
+const details=document.createElement("p");
+details.textContent =
+"Name: "+item.full_name+
+" | Email: "+item.email+
+" | Phone: "+item.phone+
+" | Subject: "+item.subject+
+" | Grades: "+item.grade+
+" | Status: "+item.status;
+
+card.appendChild(details);
+
+if(item.status==="pending"){
+const actions=document.createElement("div");
+actions.className="actions";
+
+const approve=document.createElement("button");
+approve.textContent="Approve";
+approve.onclick=()=>updateStatus(item.id,"approved");
+
+const reject=document.createElement("button");
+reject.textContent="Reject";
+reject.className="reject";
+reject.onclick=()=>updateStatus(item.id,"rejected");
+
+actions.append(approve,reject);
+card.appendChild(actions);
+}
+
+applications.appendChild(card);
+});
+}
+
+async function updateStatus(id,status){
+const {error}=await client
+.from("teacher_applications")
+.update({status:status})
+.eq("id",id);
+
+if(error){
+message.textContent="Update failed: "+error.message;
+return;
+}
+
+message.textContent="Application status updated.";
+await loadApplications();
+}
+
+async function logout(){
+await client.auth.signOut();
+dashboard.style.display="none";
+loginBox.style.display="block";
+message.textContent="You have signed out.";
+}
+
+async function start(){
+const {data}=await client.auth.getSession();
+await checkAdmin(data.session?.user);
+}
+
+start();
+</script>
 </body>
 </html>
