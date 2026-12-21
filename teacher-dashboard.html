@@ -73,7 +73,7 @@ async function loginTeacher(){
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 const msg=document.getElementById("loginMessage");
-const msg=document.getElementById("lessonMessage");
+const button=document.querySelector('#login button');
 if(!title||!subject||!content){msg.textContent="Please complete all fields.";return;}
 msg.textContent="Submitting lesson...";
 const {error}=await client.from("lessons").insert({
