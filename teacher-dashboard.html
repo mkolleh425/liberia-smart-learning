@@ -90,6 +90,7 @@ await client.auth.signOut();
 msg.textContent="Your teacher account is not approved. Contact the administrator.";
   return;
 }
+  teacherId=data.user.id;
 const title=document.getElementById("title").value.trim();
 const subject=document.getElementById("subject").value;
 const content=document.getElementById("content").value.trim();
