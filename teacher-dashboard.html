@@ -75,7 +75,7 @@ const password=document.getElementById("password").value;
 const msg=document.getElementById("loginMessage");
 const button=document.querySelector('#login button');
 if(!email||!password){
-msg.textContent="Submitting lesson...";
+msg.textContent="Enter your email address and password.";
 const {error}=await client.from("lessons").insert({
 teacher_id:teacherId,subject,title,content
 });
