@@ -69,7 +69,7 @@ const SUPABASE_KEY="sb_publishable_-p5eE4Ja5C3OKNMFOI6IWw_OvoOTsyN";
 const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let teacherId=null;
 
-async function saveLesson(){
+async function loginTeacher(){
 const title=document.getElementById("title").value.trim();
 const subject=document.getElementById("subject").value;
 const content=document.getElementById("content").value.trim();
