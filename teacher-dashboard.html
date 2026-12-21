@@ -69,22 +69,21 @@ const SUPABASE_KEY="sb_publishable_-p5eE4Ja5C3OKNMFOI6IWw_OvoOTsyN";
 const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let teacherId=null;
 
-async function loginTeacher(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-const msg=document.getElementById("loginMessage");
-msg.textContent="Signing in...";
-const {data,error}=await client.auth.signInWithPassword({email,password});
-if(error){msg.textContent=error.message;return;}
-const {data:profile,error:profileError}=await client.from("profiles").select("role,account_status").eq("id",data.user.id).single();
-if(profileError||profile.role!=="teacher"||profile.account_status!=="approved"){
-await client.auth.signOut();
-msg.textContent="Your teacher account is not approved. Contact the administrator.";
-return;
-}
-teacherId=data.user.id;
-document.getElementById("login").style.display="none";
-document.getElementById("dashboard").style.display="block";
+async function saveLesson(){
+const title=document.getElementById("title").value.trim();
+const subject=document.getElementById("subject").value;
+const content=document.getElementById("content").value.trim();
+const msg=document.getElementById("lessonMessage");
+if(!title||!subject||!content){msg.textContent="Please complete all fields.";return;}
+msg.textContent="Submitting lesson...";
+const {error}=await client.from("lessons").insert({
+teacher_id:teacherId,subject,title,content
+});
+if(error){msg.textContent="Could not submit: "+error.message;return;}
+msg.textContent="Lesson submitted successfully!";
+document.getElementById("title").value="";
+document.getElementById("subject").value="";
+document.getElementById("content").value="";
 loadLessons();
 }
 
