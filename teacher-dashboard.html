@@ -84,7 +84,7 @@ try{
 const {data,error}=await client.auth.signInWithPassword({email,password});
 if(error)throw error;
 const {data:profile,error:profileError}=await client.from("profiles").select("role,account_status").eq("id",data.user.id).single();
-loadLessons();
+if(profileError)throw profileError;
 }
 
 async function saveLesson(){
