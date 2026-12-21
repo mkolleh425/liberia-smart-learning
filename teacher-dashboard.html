@@ -78,7 +78,7 @@ if(!email||!password){
 msg.textContent="Enter your email address and password.";
 return;
 }
-});
+msg.textContent="Signing in...";
 if(error){msg.textContent="Could not submit: "+error.message;return;}
 msg.textContent="Lesson submitted successfully!";
 document.getElementById("title").value="";
