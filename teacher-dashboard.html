@@ -85,7 +85,7 @@ const {data,error}=await client.auth.signInWithPassword({email,password});
 if(error)throw error;
 const {data:profile,error:profileError}=await client.from("profiles").select("role,account_status").eq("id",data.user.id).single();
 if(profileError)throw profileError;
-}
+if(profile.role!=="teacher"||profile.account_status!=="approved"){
 
 async function saveLesson(){
 const title=document.getElementById("title").value.trim();
